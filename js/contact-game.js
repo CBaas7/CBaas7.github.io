@@ -1,10 +1,16 @@
 const gameCanvas = document.querySelector("[data-contact-game]");
 
-if (gameCanvas) {
+if (gameCanvas && gameCanvas.getContext("2d")) {
   const context = gameCanvas.getContext("2d");
   const scoreElement = document.querySelector("[data-game-score]");
   const statusElement = document.querySelector("[data-game-status]");
   const resetButton = document.querySelector("[data-game-reset]");
+  const disclosure = document.querySelector("[data-game-disclosure]");
+  const controls = document.querySelector("[data-game-controls]");
+  const kickButton = document.querySelector("[data-game-kick]");
+  const angleInput = document.querySelector("[data-game-angle]");
+  const powerInput = document.querySelector("[data-game-power]");
+  const readyMessage = "Sleep de bal naar achteren en laat los, of gebruik de hoek, kracht en kickknop.";
   const gravity = 0.36;
   const friction = 0.99;
   const ballRadius = 20;
@@ -72,6 +78,7 @@ if (gameCanvas) {
 
   const showPopup = (message) => {
     popupMessage = message;
+    setStatus(message);
   };
 
   const syncScore = () => {
@@ -97,7 +104,7 @@ if (gameCanvas) {
     window.clearTimeout(roundResetTimer);
     roundResetTimer = window.setTimeout(() => {
       resetBall();
-      setStatus("Sleep de rugbybal naar achteren, richt tussen de palen en laat los.");
+      setStatus(readyMessage);
     }, 800);
   };
 
@@ -106,7 +113,7 @@ if (gameCanvas) {
     popupMessage = "";
     syncScore();
     resetBall();
-    setStatus("Sleep de rugbybal naar achteren, richt tussen de palen en laat los.");
+    setStatus(readyMessage);
   };
 
   const resetAfterWin = () => {
@@ -115,7 +122,7 @@ if (gameCanvas) {
       score = 0;
       syncScore();
       resetBall();
-      setStatus("Sleep de rugbybal naar achteren, richt tussen de palen en laat los.");
+      setStatus(readyMessage);
     }, 1600);
   };
 
@@ -390,6 +397,10 @@ if (gameCanvas) {
   };
 
   const draw = () => {
+    animationId = null;
+    if (document.hidden || (disclosure && !disclosure.open)) {
+      return;
+    }
     updateBall();
     drawPitch();
     drawPlayer();
@@ -398,6 +409,31 @@ if (gameCanvas) {
     drawPopup();
     animationId = window.requestAnimationFrame(draw);
   };
+
+  const syncAnimation = () => {
+    if (document.hidden || (disclosure && !disclosure.open)) {
+      window.cancelAnimationFrame(animationId);
+      animationId = null;
+      resetBall();
+      setStatus(readyMessage);
+    } else if (animationId === null) {
+      draw();
+    }
+  };
+
+  kickButton?.addEventListener("click", () => {
+    if (hasKicked || isDragging) {
+      setStatus("Wacht tot de bal klaar is, of kies Opnieuw beginnen.");
+      return;
+    }
+    const angle = Number(angleInput.value) * Math.PI / 180;
+    const power = Number(powerInput.value);
+    popupMessage = "";
+    ball.vx = Math.min(16, Math.cos(angle) * power);
+    ball.vy = Math.max(-18, -Math.sin(angle) * power);
+    hasKicked = true;
+    setStatus("De bal vliegt richting de palen...");
+  });
 
   gameCanvas.addEventListener("pointerdown", (event) => {
     const point = getPointerPosition(event);
@@ -445,10 +481,15 @@ if (gameCanvas) {
   gameCanvas.addEventListener("pointercancel", resetBall);
 
   resetButton?.addEventListener("click", resetGame);
+  disclosure?.addEventListener("toggle", syncAnimation);
+  document.addEventListener("visibilitychange", syncAnimation);
 
   resetBall();
   syncScore();
-  draw();
+  if (controls) controls.disabled = false;
+  if (resetButton) resetButton.disabled = false;
+  setStatus(readyMessage);
+  syncAnimation();
 
   window.addEventListener("beforeunload", () => {
     if (animationId) {

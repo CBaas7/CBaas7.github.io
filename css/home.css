@@ -1,23 +1,21 @@
 .hero-section {
   isolation: isolate;
   min-height: 100svh;
-  position: relative;
   overflow: hidden;
+  position: relative;
   background:
-    linear-gradient(90deg, rgba(5, 11, 31, 0.9), rgba(8, 22, 56, 0.68) 48%, rgba(5, 11, 31, 0.34)),
-    linear-gradient(180deg, rgba(5, 11, 31, 0.28), rgba(5, 11, 31, 0.9)),
-    url("../img/home-page-header.png") center/cover;
+    linear-gradient(90deg, rgba(3, 9, 25, 0.62), rgba(5, 11, 31, 0.08) 65%),
+    url("../img/hero-neon-background.png") center/cover;
 }
 
 .hero-section::after {
   background: linear-gradient(180deg, transparent, var(--blue-950));
   bottom: 0;
   content: "";
-  height: 9rem;
-  left: 0;
+  height: 8rem;
+  inset-inline: 0;
   pointer-events: none;
   position: absolute;
-  right: 0;
   z-index: 0;
 }
 
@@ -27,43 +25,71 @@
 }
 
 .hero-grid {
-  padding-bottom: 5rem;
-  padding-top: 7.5rem;
+  padding-block: 7.5rem 1.5rem;
+  row-gap: 2rem;
 }
 
-.hero-copy,
-.profile-panel p {
-  color: var(--muted);
+.hero-intro h1 {
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.5rem, 6.3vw, 6.5rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  margin: 0;
+}
+
+.hero-name-dot,
+.hero-role {
+  color: var(--gold-soft);
+}
+
+.hero-role {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 3.3vw, 3.25rem);
+  line-height: 1.15;
+  margin: 0.15rem 0 1.5rem;
 }
 
 .hero-copy {
+  color: var(--muted);
+  font-size: 1rem;
   line-height: 1.65;
-  max-width: 42rem;
+  max-width: 36rem;
+}
+
+.hero-copy + .hero-copy {
+  margin-top: 0.8rem;
+}
+
+.hero-actions {
+  margin-top: 1.5rem;
+}
+
+.hero-actions .btn {
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.75rem 1.2rem;
 }
 
 .codebar-stack {
-  margin-top: 4.5rem;
-  max-width: 100%;
-  overflow: visible;
-  padding-bottom: 0.25rem;
-  width: 100%;
+  border-top: 1px solid rgba(184, 199, 217, 0.25);
+  margin-top: 1.75rem;
+  max-width: 36rem;
+  padding-top: 1rem;
 }
 
 .codebar-stack__track {
-  gap: 1rem clamp(1.2rem, 3.4vw, 2.75rem);
-  min-height: 34px;
-  padding: 0.85rem 0 0;
-  width: 100%;
+  gap: 0.85rem 1.3rem;
+  justify-content: center;
 }
 
 .codebar-tech {
   align-items: center;
-  color: rgba(247, 251, 255, 0.9);
+  color: rgba(247, 251, 255, 0.82);
   display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 0.74rem;
-  gap: 0.46rem;
-  line-height: 1;
+  font-size: 0.73rem;
+  gap: 0.45rem;
   white-space: nowrap;
 }
 
@@ -76,78 +102,63 @@
   height: 18px;
   justify-content: center;
   line-height: 1;
-  position: relative;
   width: 18px;
 }
 
-.codebar-icon--js {
-  background: #f7df1e;
-  color: #111;
+.codebar-icon--js { background: #f7df1e; color: #111; }
+.codebar-icon--html { background: #e34f26; color: #fff; }
+.codebar-icon--css { background: #1572b6; color: #fff; }
+.codebar-icon--go { background: #00add8; color: #fff; font-size: 0.54rem; }
+.codebar-icon--php { background: #777bb4; color: #fff; font-size: 0.47rem; }
+.codebar-icon--mysql { background: #00618a; color: #fff; font-size: 0.45rem; }
+
+.hero-portrait-column {
+  padding: 1.5rem 1.5rem 0;
+  position: relative;
 }
 
-.codebar-icon--html {
-  background: #e34f26;
-  color: #fff;
+.hero-portrait-frame {
+  height: clamp(26rem, 47vw, 39rem);
+  margin: 0 auto;
+  max-width: 34rem;
+  overflow: hidden;
+  position: relative;
+  transform: translateX(11%);
 }
 
-.codebar-icon--css {
-  background: #1572b6;
-  color: #fff;
-}
-
-.codebar-icon--go {
-  background: #00add8;
-  color: #fff;
-  font-size: 0.54rem;
-}
-
-.codebar-icon--php {
-  background: #777bb4;
-  color: #fff;
-  font-size: 0.47rem;
-}
-
-.codebar-icon--mysql {
-  background: #00618a;
-  color: #fff;
-  font-size: 0.45rem;
-}
-
-.profile-panel {
-  /* Alleen de profielkaart op de homepage. Houd padding en radius stabiel voor nette uitlijning. */
-  border: 1px solid var(--line);
-  background: var(--panel-bg);
-  box-shadow: var(--panel-shadow);
-  border-radius: var(--radius-soft);
-  padding: 2rem;
-}
-
-.profile-panel h2 {
-  color: #fff;
-  font-family: var(--font-heading);
-  letter-spacing: 0;
-}
-
-.stat-grid {
-  --bs-gutter-x: 1rem;
-  --bs-gutter-y: 1rem;
-}
-
-.stat-grid div {
-  border-top: 1px solid var(--line);
-  padding-top: 1rem;
-}
-
-.stat-grid strong {
-  color: var(--gold-soft);
+.hero-portrait-frame img {
+  bottom: 4.5%;
   display: block;
-  font-size: 2rem;
-  line-height: 1;
+  height: 92%;
+  left: 50%;
+  max-width: none;
+  position: absolute;
+  transform: translateX(-50%);
+  width: auto;
 }
 
-.stat-grid span {
-  color: var(--mist);
-  font-size: 0.9rem;
+.hero-scroll-wrap {
+  text-align: center;
+}
+
+.hero-scroll {
+  color: var(--muted);
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 0.7rem;
+  gap: 0.15rem;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.hero-scroll:hover,
+.hero-scroll:focus-visible {
+  color: var(--gold-soft);
+}
+
+.hero-scroll span {
+  font-size: 1.2rem;
 }
 
 .section-band {
@@ -155,29 +166,49 @@
 }
 
 @media (max-width: 991.98px) {
-  .hero-section .min-vh-100 {
-    min-height: auto !important;
-    padding-bottom: 4rem;
-    padding-top: 8.25rem !important;
+  .hero-section {
+    background-image:
+      linear-gradient(90deg, rgba(3, 9, 25, 0.84), rgba(3, 9, 25, 0.46)),
+      url("../img/hero-neon-background.png");
   }
 
-  .hero-copy {
-    max-width: 38rem;
+  .hero-section .min-vh-100 {
+    min-height: auto !important;
+  }
+
+  .hero-grid {
+    padding-top: 8.25rem;
+  }
+
+  .hero-portrait-frame {
+    height: clamp(23rem, 68vw, 35rem);
+    max-width: 30rem;
   }
 }
 
 @media (max-width: 575.98px) {
-  .display-3 {
-    font-size: 2.55rem;
+  .hero-intro h1 {
+    font-size: clamp(2.9rem, 12.5vw, 4.2rem);
+  }
+
+  .hero-role {
+    font-size: clamp(1.65rem, 7vw, 2.35rem);
   }
 
   .hero-copy {
-    font-size: 1rem;
-    line-height: 1.7;
-    max-width: 31rem;
+    font-size: 0.95rem;
   }
 
-  .profile-panel {
-    padding: 1.2rem;
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .hero-portrait-column {
+    padding-inline: 1rem;
+  }
+
+  .hero-portrait-frame {
+    height: clamp(20rem, 105vw, 31rem);
+    width: 92%;
   }
 }

@@ -31,20 +31,15 @@
 
     <main class="page-shell projects-page">
       <section class="container">
-        <div class="projects-hero row align-items-center gx-0 gy-5 gx-lg-5 m-0">
-          <div class="projects-hero__copy col-12 col-lg-5 reveal">
+        <div class="projects-hero reveal">
+          <div class="projects-hero__copy">
             <p class="eyebrow">Projecten</p>
-            <h1 class="page-title projects-title">Projecten waar ik trots op ben</h1>
-            <p class="projects-lead">Een selectie van projecten die mijn skills, creativiteit en toewijding laten zien.</p>
+            <h1 class="page-title projects-title">Van ideeën naar werkende software.</h1>
+            <p class="projects-lead">Ontdek hoe ik ideeën omzet in software: van een platform voor containerbelading tot kleinere webprojecten en games.</p>
             <a class="projects-scroll" href="#project-list" aria-label="Scroll naar projecten">
               <span aria-hidden="true">&darr;</span>
               Scroll om te ontdekken
             </a>
-          </div>
-          <div class="col-12 col-lg-7">
-            <div class="hero-img-prj reveal">
-              <img src="img/here-img-prj.png" alt="Van code naar het resultaat van een interactief damspel">
-            </div>
           </div>
         </div>
 
@@ -58,6 +53,25 @@
         </div>
 
         <div class="project-list d-grid" id="project-list">
+          <article class="project-row project-row--featured reveal row align-items-center gx-0 gy-4 gy-lg-4 m-0" data-project-category="app" aria-labelledby="container-loader-title">
+            <div class="project-preview project-preview--container col-12 col-lg-4" aria-hidden="true">
+              <span>Container Loader</span>
+            </div>
+            <div class="project-row__content col-12 col-lg">
+              <span class="project-type">Uitgelicht</span>
+              <h2 id="container-loader-title">Container Loader SaaS</h2>
+              <p>Zelfstandig gebouwd platform om containerbelading te plannen, berekenen en visualiseren.</p>
+              <div class="project-tags" aria-label="Gebruikte technologieën">
+                <span>Go</span>
+                <span>MySQL</span>
+                <span>Docker</span>
+                <span>JavaScript</span>
+              </div>
+              <p class="project-status">Werkend platform · In verdere ontwikkeling</p>
+            </div>
+            <!-- Voeg hier pas een detail-link toe zodra er een Container Loader-projectdetailpagina bestaat. -->
+          </article>
+
           <!-- Projectrij: wijzig data-project-category als dit project onder een andere tab moet vallen. -->
           <article class="project-row reveal row align-items-center gx-0 gy-4 gx-lg-4 m-0" data-project-category="website">
             <div class="project-preview project-preview--quiz col-12 col-lg-4" aria-label="Quiz project preview">
@@ -140,8 +154,8 @@
               <a href="inspiratie.html">Inspiratie</a>
             </nav>
             <nav class="footer-nav col d-flex flex-column" aria-label="Professionele links">
-              <a href="#" target="_blank" rel="noopener">GitHub</a>
-              <a href="#" target="_blank" rel="noopener">CV</a>
+              <a href="https://github.com/cbaas7" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="/assets/Calvin-Baas-CV.pdf" download="Calvin-Baas-CV.pdf">Download CV (PDF)</a>
             </nav>
           </div>
         </div>

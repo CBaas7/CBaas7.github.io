@@ -3,7 +3,171 @@
 }
 
 .contact-intro {
-  max-width: 34rem;
+  max-width: 48rem;
+  background: var(--blue-950);
+  border-radius: var(--radius-soft);
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.contact-intro .eyebrow {
+  color: var(--gold);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  margin-bottom: 0.85rem;
+}
+
+.contact-intro h1 {
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 0.85rem;
+}
+
+.contact-intro .page-copy {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contact-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.6rem 0.75rem;
+  min-height: 44px;
+}
+
+.contact-actions svg {
+  flex-shrink: 0;
+}
+
+.contact-github-button {
+  color: var(--ivory);
+  border: 1px solid var(--mist);
+  --bs-btn-hover-color: var(--gold-soft);
+  --bs-btn-hover-bg: var(--blue-900);
+  --bs-btn-hover-border-color: var(--gold-soft);
+  --bs-btn-active-color: var(--gold-soft);
+  --bs-btn-active-bg: var(--blue-900);
+  --bs-btn-active-border-color: var(--gold-soft);
+}
+
+.contact-demo h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  margin-bottom: 1rem;
+}
+
+.contact-demo .page-copy {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.contact-availability {
+  max-width: 48rem;
+  margin-top: 1.5rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--gold);
+}
+
+.contact-availability h2 {
+  color: var(--gold-soft);
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.contact-availability p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.contact-availability strong {
+  color: var(--ivory);
+}
+
+.contact-demo {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+
+.contact-game-disclosure summary {
+  color: var(--gold-soft);
+  cursor: pointer;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-soft);
+  background: var(--panel-bg-dark);
+}
+
+.contact-game-disclosure[open] summary {
+  margin-bottom: 1rem;
+}
+
+.contact-skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  transform: translateY(-200%);
+  padding: 0.8rem 1rem;
+  background: var(--gold-soft);
+  color: var(--blue-950);
+}
+
+.contact-skip:focus {
+  transform: none;
+}
+
+body:has(.contact-shell) :is(a, button, summary, input):focus-visible {
+  outline: 3px solid var(--gold-soft);
+  outline-offset: 4px;
+}
+
+.contact-shell .btn-gold {
+  min-height: 44px;
+  --bs-btn-hover-color: var(--blue-950);
+  --bs-btn-hover-bg: var(--gold-soft);
+  --bs-btn-hover-border-color: var(--gold-soft);
+  --bs-btn-active-color: var(--blue-950);
+  --bs-btn-active-bg: var(--gold-soft);
+  --bs-btn-active-border-color: var(--gold-soft);
+}
+
+.contact-game__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.contact-game__controls legend {
+  font-size: 1rem;
+  color: var(--gold-soft);
+}
+
+.contact-game__controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.contact-game__controls input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--gold);
 }
 
 .contact-note {
@@ -25,7 +189,7 @@
   margin-bottom: 1rem;
 }
 
-.contact-game__header h2 {
+.contact-game__header h3 {
   color: #fff;
   font-family: var(--font-heading);
   font-size: clamp(1.45rem, 3vw, 2.1rem);
@@ -61,6 +225,7 @@
   cursor: grab;
   display: block;
   max-height: 520px;
+  height: auto;
   touch-action: none;
   width: 100%;
 }
@@ -74,6 +239,10 @@
 }
 
 @media (max-width: 575.98px) {
+  .contact-game__controls {
+    grid-template-columns: 1fr;
+  }
+
   .contact-game__header {
     align-items: stretch;
     flex-direction: column;

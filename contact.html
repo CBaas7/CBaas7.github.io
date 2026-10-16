@@ -3,13 +3,15 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Portfolio | Contact</title>
+    <title>Contact | Calvin Baas — Softwareontwikkelstage</title>
+    <meta name="description" content="Neem contact op met Calvin Baas, MBO 4-student Software Developer, over een softwareontwikkelstage. Bekijk mijn GitHub en bespreek de stageperiode.">
     <link rel="icon" type="image/png" href="img/browsertab-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/contact.css">
   </head>
   <body class="inner-page">
+    <a class="contact-skip" href="#contact-content">Ga naar de contactinformatie</a>
     <!-- Navigatie: data-bs-target moet blijven verwijzen naar id="mainNav" voor het mobiele Bootstrap-menu. -->
     <nav class="navbar navbar-expand-lg fixed-top glass-nav" data-bs-theme="dark">
       <div class="container">
@@ -23,39 +25,64 @@
             <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
             <li class="nav-item"><a class="nav-link" href="skills.html">Skills</a></li>
             <li class="nav-item"><a class="nav-link" href="projecten.html">Projecten</a></li>
-            <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
+            <li class="nav-item"><a class="nav-link active" href="contact.html" aria-current="page">Contact</a></li>
           </ul>
         </div>
       </div>
     </nav>
 
-    <main class="page-shell contact-shell">
-      <section class="container">
-        <div class="row align-items-center g-5">
-          <div class="col-lg-5">
-            <div class="contact-intro reveal">
-              <p class="eyebrow">Contact</p>
-              <h1 class="page-title about-title">Trap alvast een rugbybal richting contact.</h1>
-              <p class="page-copy">Deze pagina wordt later een echte contactpagina. Voor nu kun je proberen de bal tussen de palen te kicken.</p>
-              <p class="contact-note">Sleep de rugbybal naar achteren, richt en laat los. Op mobiel werkt aanraken ook.</p>
-            </div>
+    <main class="page-shell contact-shell" id="contact-content" tabindex="-1">
+      <div class="container">
+        <header class="contact-intro">
+          <p class="eyebrow">Contact · Software Development</p>
+          <h1 class="page-title about-title">Sterke software begint met een goed gesprek.</h1>
+          <p class="page-copy">Van complexe backendlogica tot gebruiksvriendelijke interfaces: ik werk graag aan software die echte problemen oplost. Met ervaring uit eigen projecten en een sterke motivatie om mezelf verder te ontwikkelen, zoek ik een omgeving waar ik kan leren, meedenken en direct waarde kan toevoegen.</p>
+          <p class="page-copy">Benieuwd wat we voor elkaar kunnen betekenen? Ik maak graag kennis.</p>
+          <div class="contact-actions">
+            <a class="btn btn-gold" href="mailto:calvinbaas15@gmail.com">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 6 9 7 9-7"></path></svg>
+              Neem contact op
+            </a>
+            <a class="btn contact-github-button" href="https://github.com/cbaas7">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4 1-4-2-6-2m12 5v-4c0-1-.3-1.8-1-2.3 3.2-.4 6.5-1.6 6.5-6.7 0-1.5-.5-2.7-1.5-3.7.2-.5.7-2.3-.2-4.1 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-8 0C3.5.8 2.2 1.2 2.2 1.2c-.9 1.8-.4 3.6-.2 4.1C1 6.3.5 7.5.5 9c0 5.1 3.3 6.3 6.5 6.7-.7.5-1 1.3-1 2.3v4" transform="translate(2 0) scale(.9)"></path></svg>
+              Bekijk mijn GitHub
+            </a>
           </div>
+        </header>
 
-          <div class="col-lg-7">
-            <section class="contact-game reveal" aria-labelledby="game-title">
+        <section class="contact-availability" aria-labelledby="availability-title">
+          <h2 id="availability-title">Stagebeschikbaarheid</h2>
+          <p><strong>Stageperiode: nog te bepalen.</strong> De exacte periode bespreek ik graag tijdens een kennismaking.</p>
+        </section>
+
+        <section class="contact-demo" aria-labelledby="demo-title">
+          <p class="eyebrow">Optionele interactieve demo</p>
+          <h2 id="demo-title">Even een rugbybal kicken?</h2>
+          <p class="page-copy">Een kleine JavaScript-demo uit mijn portfolio. Je kunt spelen met muis, aanraking of de bediening onder het speelveld.</p>
+          <details class="contact-game-disclosure" data-game-disclosure>
+            <summary>Rugbydemo openen of sluiten</summary>
+            <section class="contact-game" aria-labelledby="game-title">
               <div class="contact-game__header d-flex align-items-center justify-content-between gap-3">
                 <div>
-                  <h2 id="game-title">Rugby kick</h2>
+                  <h3 id="game-title">Rugby kick</h3>
                   <span>Score: <strong data-game-score>0</strong></span>
                 </div>
-                <button class="contact-game__reset btn btn-gold" type="button" data-game-reset>Reset</button>
+                <button class="contact-game__reset btn btn-gold" type="button" data-game-reset disabled>Opnieuw beginnen</button>
               </div>
-              <canvas class="contact-game__canvas" width="860" height="520" data-contact-game aria-label="Rugbyspel: kick de bal tussen de palen"></canvas>
-              <p class="contact-game__status" data-game-status>Sleep de rugbybal naar achteren, richt tussen de palen en laat los.</p>
+              <p class="contact-note" id="game-instructions">Sleep de bal naar achteren en laat los, of stel de hoek en kracht in en kies ‘Kick de bal’. Gebruik bij de schuifregelaars de pijltjestoetsen.</p>
+              <canvas class="contact-game__canvas" width="860" height="520" data-contact-game role="img" aria-label="Speelveld met een rugbybal en doelpalen" aria-describedby="game-instructions">Het speelveld kan niet worden weergegeven. De spelstatus staat onder de bediening.</canvas>
+              <fieldset class="contact-game__controls" data-game-controls disabled>
+                <legend>Bediening zonder slepen</legend>
+                <label for="kick-angle">Hoek <input id="kick-angle" type="range" min="20" max="65" value="45" step="1" data-game-angle></label>
+                <label for="kick-power">Kracht <input id="kick-power" type="range" min="8" max="22" value="22" step="1" data-game-power></label>
+                <button class="btn btn-gold" type="button" data-game-kick>Kick de bal</button>
+              </fieldset>
+              <p class="contact-game__status" data-game-status role="status" aria-live="polite" aria-atomic="true">De demo wordt geladen. Contact opnemen kan altijd via de e-maillink hierboven.</p>
+              <noscript><p class="contact-note">Voor het rugbyspel is JavaScript nodig. De contactinformatie hierboven blijft beschikbaar.</p></noscript>
             </section>
-          </div>
-        </div>
-      </section>
+          </details>
+        </section>
+      </div>
     </main>
 
     <!-- Footer: dezelfde structuur staat op alle pagina's. Pas links/tekst overal gelijk aan voor consistentie. -->
@@ -76,12 +103,12 @@
               <a href="about.html">About</a>
               <a href="skills.html">Skills</a>
               <a href="projecten.html">Projecten</a>
-              <a href="contact.html">Contact</a>
+              <a href="contact.html" aria-current="page">Contact</a>
               <a href="inspiratie.html">Inspiratie</a>
             </nav>
             <nav class="footer-nav col d-flex flex-column" aria-label="Professionele links">
-              <a href="#" target="_blank" rel="noopener">GitHub</a>
-              <a href="#" target="_blank" rel="noopener">CV</a>
+              <a href="https://github.com/cbaas7">GitHub</a>
+              <a href="/assets/Calvin-Baas-CV.pdf" download="Calvin-Baas-CV.pdf">Download CV (PDF)</a>
             </nav>
           </div>
         </div>
