@@ -1,0 +1,7 @@
+.model {
+  width:135%;
+  margin-left:-15%;
+  height:clamp(24rem,42vw,44rem);
+  mask-image:radial-gradient(ellipse closest-side,#000 58%,transparent);
+}
+@media(max-width:850px){.model { height:min(78vw,26rem); }}
