@@ -1,8 +1,9 @@
 "use client";
 
+import SceneFrames, { useSceneDpr } from "./SceneFrames";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Component, type ReactNode, type RefObject, useRef } from "react";
-import { type Group, type PerspectiveCamera } from "three";
+import { Component, type ReactNode, type RefObject, useEffect, useMemo, useRef } from "react";
+import { CanvasTexture, SRGBColorSpace, type Group, type PerspectiveCamera } from "three";
 import { lerp, segment } from "./assembly";
 
 type Props = { still?: boolean; progressRef: RefObject<number>; onError: () => void };
@@ -51,7 +52,30 @@ function Pallet() {
   </group>;
 }
 
-function ContainerModel({ progressRef }: { progressRef: RefObject<number> }) {
+function SideMark() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 384;
+    const ctx = canvas.getContext("2d")!;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f3f7ff";
+    ctx.font = "bold 137px Arial";
+    ctx.fillText("CONTAINER", 512, 153);
+    ctx.fillStyle = "#e4c384";
+    ctx.fillText("LOADER", 512, 301);
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return <mesh position={[1.985, 1.2, 0]} rotation-y={Math.PI / 2}>
+    <planeGeometry args={[3.95, 1.48]} />
+    <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+  </mesh>;
+}
+
+function ContainerModel({ progressRef, still }: Pick<Props, "progressRef" | "still">) {
   const doors = useRef<(Group | null)[]>([]);
   const forklift = useRef<Group>(null);
   const pallet = useRef<Group>(null);
@@ -67,14 +91,28 @@ function ContainerModel({ progressRef }: { progressRef: RefObject<number> }) {
       forklift.current.position.x = -3.2 * retreat;
     }
     if (pallet.current) pallet.current.position.z = lerp(3.8, 1.7, enter);
-    const turn = segment(progress, 0.12, 1);
+    const turn = segment(progress, 0.12, .89);
     const mobile = state.size.width < 700;
     const camera = state.camera as PerspectiveCamera;
+    if (!still) {
+      const narrow = Math.min(1, camera.aspect);
+      // Frame the open doors and the retreating forklift on wide displays.
+      const wide = segment(camera.aspect, 1, 1.5);
+      // In portrait, follow the forklift as it reverses beyond the open doors.
+      const follow = (1 - segment(camera.aspect, .8, 1)) * segment(progress, .55, .94);
+      const distance = lerp(Math.max(14, 6.6 / narrow), 8.6 / narrow + 2.2 * wide, turn)
+        + 5.9 * follow / narrow;
+      const angle = lerp(.07, 1.42, turn) + .23 * follow;
+      camera.position.set(Math.sin(angle) * distance, lerp(4.1, 2.45, turn), Math.cos(angle) * distance);
+      camera.lookAt(0, 1.2 - .35 * wide * turn, lerp(1.6, 1.45 * wide, turn) + 2 * follow);
+      return;
+    }
     camera.position.set(lerp(mobile ? 0.7 : 1.1, mobile ? 5.1 : 7.2, turn), lerp(3.8, 3.7, turn), lerp(mobile ? 14.5 : 14, mobile ? 10.5 : 9.4, turn));
     camera.lookAt(mobile ? 0 : -0.8, 1.2, lerp(1.3, 0, turn));
   });
 
   return <group>
+    {!still && <SideMark />}
     {/* Main shell and the corrugated steel panels. */}
     <Beam position={[0, 0.08, 0]} size={[3.72, 0.16, 4.35]} color="#283847" />
     <Beam position={[0, 2.32, 0]} size={[3.72, 0.16, 4.35]} color={wall} />
@@ -116,8 +154,9 @@ function ContainerModel({ progressRef }: { progressRef: RefObject<number> }) {
 }
 
 export default function ContainerScene({ progressRef, onError, still }: Props) {
+  const dpr = useSceneDpr();
   return <SceneErrorBoundary onError={onError}>
-    <Canvas frameloop={still ? "demand" : "always"} className="container-canvas" dpr={[1, 1.5]} camera={{ position: [1.1, 3.8, 14], fov: 40 }} gl={{ antialias: true, powerPreference: "low-power" }}>
+    <Canvas frameloop="demand" className="container-canvas" dpr={dpr} camera={{ position: [1.1, 3.8, 14], fov: 40 }} gl={{ antialias: true, powerPreference: "low-power" }}>
       <color attach="background" args={["#0d1622"]} />
       <ambientLight intensity={2.2} color="#bac8d7" />
       <directionalLight position={[5, 8, 6]} intensity={4.5} color="#e0edfb" />
@@ -126,7 +165,8 @@ export default function ContainerScene({ progressRef, onError, still }: Props) {
       <mesh position={[0, -0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[200, 200]} /><meshStandardMaterial color="#101a26" metalness={0.26} roughness={0.65} />
       </mesh>
-      <ContainerModel progressRef={progressRef} />
+      {!still && <SceneFrames />}
+      <ContainerModel still={still} progressRef={progressRef} />
     </Canvas>
   </SceneErrorBoundary>;
 }

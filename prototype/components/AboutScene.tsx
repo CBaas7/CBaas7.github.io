@@ -16,9 +16,7 @@ export default function AboutScene() {
       const rect = section.getBoundingClientRect();
       const progress = reducedMotion.matches ? 1 : clamp01(-rect.top / Math.max(1, rect.height - window.innerHeight));
       section.style.setProperty("--about-arrive", String(segment(progress, 0, 0.42)));
-      section.style.setProperty("--about-story-1", String(segment(progress, 0.18, 0.38)));
-      section.style.setProperty("--about-story-2", String(segment(progress, 0.36, 0.58)));
-      section.style.setProperty("--about-story-3", String(segment(progress, 0.54, 0.76)));
+      section.dataset.step = String(Math.min(3, Math.floor(progress * 3) + 1));
       section.style.setProperty("--about-exit", String(segment(progress, 0.76, 1)));
     };
     update();
@@ -32,7 +30,7 @@ export default function AboutScene() {
     };
   }, []);
 
-  return <section className="about-section" id="about" aria-labelledby="about-title" ref={sectionRef}>
+  return <section className="about-section" id="about" data-step="1" aria-labelledby="about-title" ref={sectionRef}>
     <div className="about-stage">
       <div className="content-wrap about-layout">
         <div className="pitch" aria-hidden="true" />
@@ -41,11 +39,11 @@ export default function AboutScene() {
         </div>
         <div className="about-content">
           <p className="section-index">01 / ABOUT ME</p>
-          <h2 id="about-title">Meer dan<br />alleen code<span>.</span></h2>
+          <h2 id="about-title">Meer dan <br />alleen code<span>.</span></h2>
           <div className="about-story">
             <p><strong>Teamspeler</strong>Op het rugbyveld leer ik snel schakelen en op mijn team vertrouwen.</p>
             <p><strong>Doorzetter</strong>Als iets vastloopt, probeer ik een andere aanpak en test ik opnieuw.</p>
-            <p><strong>Developer</strong>In de haven laadde ik zelf containers. Nu bouw ik software om die belading te plannen.</p>
+            <p><strong>Developer</strong>Vroeger laadde ik containers. Nu bouw ik software die de belading plant.</p>
           </div>
           <Link className="more" href="/over-mij/">Mijn verhaal →</Link>
         </div>

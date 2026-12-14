@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import SceneFrames, { useSceneDpr } from "./SceneFrames";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RoundedBox, MeshReflectorMaterial, Environment as Studio, Lightformer } from "@react-three/drei";
 import { Component, type ReactNode, type RefObject, useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Group, MeshBasicMaterial, type PerspectiveCamera, type PointLight } from "three";
@@ -253,6 +254,7 @@ function LaptopModel({ progressRef, contact = false }: Pick<Props, "progressRef"
     const progress = Math.abs(target - previous) < 0.0001
       ? target : lerp(previous, target, 1 - Math.exp(-18 * delta));
     rendered.current = timeline.current = progress;
+    if (progress !== target) state.invalidate();
     const b = segment(progress, ...ASSEMBLY.board);
     const ba = segment(progress, ...ASSEMBLY.battery);
     const c = segment(progress, ...ASSEMBLY.cooling);
@@ -269,7 +271,7 @@ function LaptopModel({ progressRef, contact = false }: Pick<Props, "progressRef"
       display.current.rotation.x = lerp(Math.PI / 2, -0.23, opening);
     }
     if (root.current) root.current.rotation.y = lerp(-0.16, 0, segment(progress, 0, 0.74));
-    const mobile = state.size.width < 600;
+    const mobile = state.size.width / state.size.height < .85;
     const camera = state.camera as PerspectiveCamera;
     const targetFov = mobile ? 52 : 40;
     if (camera.fov !== targetFov) {
@@ -284,9 +286,10 @@ function LaptopModel({ progressRef, contact = false }: Pick<Props, "progressRef"
     const facing = mobile ? [0.35, 2.25, 6.5] : [0.55, 2.2, 5.2];
     const near = mobile ? [0, 1.95, 0.05] : [0, 1.95, -0.35];
     const coordinate = (index: number) => lerp(lerp(lerp(initial[index], docked[index], assembled), facing[index], front), near[index], approach);
-    camera.position.set(coordinate(0), coordinate(1), coordinate(2));
+    const extraDistance = Math.max(0, .59 / camera.aspect - 1);
+    camera.position.set(coordinate(0), coordinate(1), coordinate(2) + extraDistance * 5 * (1 - approach));
     camera.lookAt(0, lerp(lerp(2.15, 0.85, assembled), 1.95, front), lerp(0, -1.45, front));
-  });
+  }, -1); // Update the timeline before the display reads it, even on a single frame.
 
   return <group ref={root} position={[0, 0.7, 0]}>
     <Chassis />
@@ -299,6 +302,7 @@ function LaptopModel({ progressRef, contact = false }: Pick<Props, "progressRef"
 }
 
 function Environment({ progressRef }: Pick<Props, "progressRef">) {
+  const compact = useThree(state => state.size.width < 900);
   const strips = useMemo(() => new MeshBasicMaterial({ toneMapped: false }), []);
   const fill = useRef<PointLight>(null);
   useEffect(() => () => strips.dispose(), [strips]);
@@ -326,7 +330,7 @@ function Environment({ progressRef }: Pick<Props, "progressRef">) {
     <pointLight position={[4, 3, -3]} intensity={6} distance={12} color="#a7c7f1" />
     <mesh position={[0, -0.075, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[32, 32]} />
-      <MeshReflectorMaterial map={concrete} color="#576174" metalness={0.36} roughness={0.48} resolution={256} blur={[250, 90]} mixBlur={0.7} mixStrength={0.85} mirror={0.24} depthScale={0} />
+      {compact ? <meshStandardMaterial map={concrete} color="#576174" metalness={.36} roughness={.48} /> : <MeshReflectorMaterial map={concrete} color="#576174" metalness={0.36} roughness={0.48} resolution={256} blur={[250, 90]} mixBlur={0.7} mixStrength={0.85} mirror={0.24} depthScale={0} />}
     </mesh>
     <mesh position={[0, 3.2, -13]} receiveShadow>
       <boxGeometry args={[19, 6.6, .4]} />
@@ -382,8 +386,10 @@ function Environment({ progressRef }: Pick<Props, "progressRef">) {
 }
 
 export default function LaptopScene({ progressRef, active, onError, contact }: Props) {
+  const dpr = useSceneDpr();
   return <SceneErrorBoundary onError={onError}>
-    <Canvas className="scene-canvas" shadows dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ position: [5.5, 3.45, 7.5], fov: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onError, { once: true })}>
+    <Canvas className="scene-canvas" shadows dpr={dpr} frameloop={active ? "demand" : "never"} camera={{ position: [5.5, 3.45, 7.5], fov: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", () => { if (gl.domElement.isConnected) onError(); }, { once: true })}>
+      {active && <SceneFrames />}
       <Environment progressRef={progressRef} />
       <LaptopModel progressRef={progressRef} contact={contact} />
     </Canvas>

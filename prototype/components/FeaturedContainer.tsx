@@ -22,8 +22,7 @@ export default function FeaturedContainer() {
       if (!section) return;
       const rect = section.getBoundingClientRect();
       progressRef.current = media.matches ? 1 : clamp01(-rect.top / Math.max(1, rect.height - window.innerHeight));
-      section.style.setProperty("--work-title-opacity", String(media.matches ? 1 : segment(progressRef.current, 0.75, 0.91)));
-      section.style.setProperty("--work-detail-opacity", String(media.matches ? 1 : segment(progressRef.current, 0.82, 0.96)));
+      section.style.setProperty("--work-detail-opacity", String(media.matches ? 1 : segment(progressRef.current, 0.59, 0.78)));
     };
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "200px 0px" });
     observer.observe(element);
@@ -48,7 +47,7 @@ export default function FeaturedContainer() {
   }, []);
 
   const fallback = available === false || failed;
-  return <div className="container-stage" ref={mountRef} role="img" aria-label="3D-visualisatie van een stalen zeecontainer">
+  return <div className="container-stage" data-model={available && !failed ? "ready" : "fallback"} ref={mountRef} role="img" aria-label="3D-visualisatie van een stalen zeecontainer">
     {visible && available && !failed && <ContainerScene progressRef={progressRef} onError={() => setFailed(true)} />}
     {fallback && <div className="container-fallback" aria-hidden="true"><div className="container-fallback-side" /><div className="container-fallback-door" /></div>}
   </div>;

@@ -21,7 +21,7 @@ export default function Home() {
               <div className="work-bottom">
                 <h2 className="work-title" id="work-title">Container Loader<span>.</span></h2>
                 <div className="work-detail">
-                  <p>Een zelfstandig ontwikkeld platform om containerbelading te plannen, berekenen en visualiseren.</p>
+                  <p>Past alles in één container? In de haven puzzelde ik daar zelf op. Nu bouw ik software die het laadplan in 3D laat zien.</p>
                   <p className="work-stack">Go · MySQL · Docker · JavaScript</p>
                   <Link className="more" href="/projecten/container-loader/">Ontdek het project →</Link>
                 </div>

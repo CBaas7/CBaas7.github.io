@@ -2,14 +2,14 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { clamp01, segment } from "./assembly";
+import { clamp01 } from "./assembly";
 
 const Laptop = dynamic(() => import("./LaptopScene"), { ssr: false });
 
 export default function ContactScene() {
   const sectionRef = useRef<HTMLElement>(null);
   const progressRef = useRef(0.86);
-  const [visible, setVisible] = useState(false);
+  const [stage, setStage] = useState<"initial" | "active" | "paused">("initial");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -19,12 +19,13 @@ export default function ContactScene() {
     const update = () => {
       const rect = section.getBoundingClientRect();
       const top = rect.top / window.innerHeight;
-      const progress = segment(1 - top, 0.12, 0.95);
       const exit = clamp01(-rect.top / Math.max(1, rect.height - window.innerHeight));
-      const footerHeight = Math.max(0, window.innerHeight - rect.bottom);
-      section.style.setProperty("--footer-lift", `${footerHeight * 0.65}px`);
-      progressRef.current = motion.matches ? 0.86 : 0.91 - 0.05 * progress - 0.86 * clamp01((exit - 0.14) / 0.86);
-      setVisible(top < 1.3);
+      const overlap = Math.max(0, window.innerHeight - rect.bottom);
+      section.style.setProperty("--footer-lift", motion.matches ? "0px" : `${overlap * .65}px`);
+      progressRef.current = motion.matches ? .86 : .86 - Math.max(0, exit - .14);
+      const active = top < 1.3 && rect.bottom > 0;
+      // Keep the WebGL context across visits. Disposing it fires contextlost.
+      setStage(previous => active ? "active" : previous === "initial" ? previous : "paused");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -37,15 +38,16 @@ export default function ContactScene() {
     };
   }, []);
 
-  return <>
-  <section id="contact" aria-labelledby="contact-title" ref={sectionRef} data-ready={!failed}>
-    <div className="contact-stage">
-    {visible && !failed && <div className="contact-room" aria-hidden="true">
-      <Laptop contact active progressRef={progressRef} onError={() => setFailed(true)} />
-    </div>}
-      <h2 id="contact-title" className={failed ? "contact-fallback" : "sr-only"}>Laten we samen iets bouwen.</h2>
-    </div>
-  </section>
-
-  </>;
+  return (
+    <section id="contact" aria-labelledby="contact-title" ref={sectionRef} data-ready={!failed}>
+      <div className="contact-stage">
+        {stage !== "initial" && !failed && (
+          <div className="contact-room" aria-hidden="true">
+            <Laptop contact active={stage === "active"} progressRef={progressRef} onError={() => setFailed(true)} />
+          </div>
+        )}
+        <h2 id="contact-title" className={failed ? "contact-fallback" : "sr-only"}>Laten we samen iets bouwen.</h2>
+      </div>
+    </section>
+  );
 }

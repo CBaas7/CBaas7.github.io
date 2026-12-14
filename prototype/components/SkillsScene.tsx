@@ -57,12 +57,12 @@ export default function SkillsScene() {
       <div className="content-wrap skills-content">
         <div className="skills-copy">
           <p className="section-index">03 / SKILLS</p>
-          <h2 id="skills-title">Van vraag naar<br />werkende software.</h2>
-          <p className="skills-intro">Zo bouw ik stap voor stap aan een oplossing.</p>
-          <ol className="skills-steps">{steps.map(step => <li className="skills-step" key={step.number}><span className="skills-step-number">{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p><small>{step.detail}</small></div></li>)}</ol>
-          <Link className="more" href="/skills/">Bekijk mijn skills →</Link>
+          <h2 id="skills-title">Van vraag naar werkende software.</h2>
         </div>
-        <div className="skills-showcase"><DashboardPreview /><p className="skills-caption">Conceptuele visualisatie van mijn werkwijze</p></div>
+        <div className="skills-showcase"><DashboardPreview />
+          <ol className="skills-steps">{steps.map(step => <li className="skills-step" key={step.number}><span className="skills-step-number">{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p><small>{step.detail}</small></div></li>)}</ol>
+        </div>
+        <Link className="more" href="/skills/">Bekijk mijn skills →</Link>
       </div>
     </div>
   </section>;
