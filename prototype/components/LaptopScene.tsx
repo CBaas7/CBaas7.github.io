@@ -1,9 +1,9 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { RoundedBox, MeshReflectorMaterial } from "@react-three/drei";
+import { RoundedBox, MeshReflectorMaterial, Environment as Studio, Lightformer } from "@react-three/drei";
 import { Component, type ReactNode, type RefObject, useEffect, useMemo, useRef } from "react";
-import { CanvasTexture, SRGBColorSpace, type Group, type MeshBasicMaterial, type PerspectiveCamera, type PointLight } from "three";
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Group, MeshBasicMaterial, type PerspectiveCamera, type PointLight } from "three";
 import { ASSEMBLY, lerp, segment } from "./assembly";
 
 type Props = { contact?: boolean; progressRef: RefObject<number>; active: boolean; onError: () => void };
@@ -84,20 +84,90 @@ function Cooling() {
   </group>;
 }
 
+// Widths are in key units. The same layout drives the caps and their printed legends.
+const keyboardRows = [
+  "Esc 1 2 3 4 5 6 7 8 9 0 - = ⌫:1.6",
+  "Tab:1.4 Q W E R T Y U I O P [ ] \\",
+  "Caps:1.8 A S D F G H J K L ; ' Enter:1.8",
+  "Shift:2.2 Z X C V B N M , . / Shift:2.2",
+  "Ctrl Fn Alt Super:1.3 _:5 Alt Ctrl ← ↑ ↓ →"
+];
+const keys = keyboardRows.flatMap((row, i) => {
+  const parts = row.split(" ").map(item => {
+    const [label, units] = item.split(":");
+    return { label, units: Number(units ?? 1) };
+  });
+  const unit = 3.34 / parts.reduce((sum, key) => sum + key.units, 0);
+  let left = -1.67;
+  return parts.map(({ label, units }) => {
+    const width = units * unit;
+    left += width;
+    return { label, x: left - width / 2, z: -0.84 + i * 0.235, width: width - 0.022 };
+  });
+});
+
+function surface(kind: "legends" | "concrete" | "metal") {
+  const canvas = document.createElement("canvas");
+  canvas.width = kind === "legends" ? 2048 : 512;
+  canvas.height = kind === "legends" ? 768 : 512;
+  const ctx = canvas.getContext("2d")!;
+  if (kind === "legends") {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#e3efff";
+    for (const { label, x, z } of keys) {
+      ctx.font = label.length > 1 ? "500 32px Arial" : "500 45px Arial";
+      if (label !== "_") ctx.fillText(label, 1024 + x * 600, 384 + (z + 0.37) * 600);
+    }
+  } else {
+    let seed = 75;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const metal = kind === "metal";
+    ctx.fillStyle = metal ? "#8895a4" : "#404856";
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < (metal ? 5500 : 42000); i++) {
+      ctx.fillStyle = random() > .5 ? "#ffffff14" : "#00000024";
+      ctx.fillRect(random()*512, random()*512, metal ? random()*110 : 2, 1);
+    }
+    if (!metal) {
+      ctx.strokeStyle = "#161d26";
+      ctx.strokeRect(0,0,512,512);
+      for (const x of [44,468]) for (const y of [44,468]) {
+        ctx.beginPath();
+        ctx.arc(x,y,3,0,Math.PI*2);
+        ctx.fillStyle = "#242d39";
+        ctx.fill();
+      }
+    }
+  }
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  if (kind === "concrete") {
+    map.wrapS = map.wrapT = RepeatWrapping;
+    map.repeat.set(10,4);
+  }
+  return map;
+}
+
 function Keyboard() {
+  const legends = useMemo(() => surface("legends"), []);
+  const brushed = useMemo(() => surface("metal"), []);
+  useEffect(() => () => { legends.dispose(); brushed.dispose(); }, [legends, brushed]);
   return <group>
-    <RoundedBox args={[3.65, 0.07, 2.28]} radius={0.045} position={[0, 0, 0]} castShadow>
-      <meshStandardMaterial color="#46505d" metalness={0.42} roughness={0.44} />
+    <RoundedBox args={[3.72, 0.07, 2.34]} radius={0.034} castShadow>
+      <meshStandardMaterial map={brushed} metalness={0.7} roughness={0.36} />
     </RoundedBox>
-    {Array.from({ length: 5 }, (_, row) => Array.from({ length: 14 }, (_, col) => {
-      const x = -1.57 + col * 0.24;
-      const z = -0.79 + row * 0.22;
-      return <RoundedBox key={`${row}-${col}`} args={[0.2, 0.024, 0.17]} radius={0.012} position={[x, 0.05, z]} castShadow>
-        <meshStandardMaterial color="#0b1017" metalness={0.22} roughness={0.72} />
-      </RoundedBox>;
-    }))}
-    <RoundedBox args={[1.05, 0.009, 0.49]} radius={0.018} position={[0, 0.045, 0.83]}>
-      <meshStandardMaterial color="#313a44" metalness={0.58} roughness={0.39} />
+    {keys.map(({x,z,width}, i) =>
+      <RoundedBox key={i} args={[width, 0.027, 0.206]} radius={0.011} smoothness={2} position={[x, 0.05, z]}>
+        <meshStandardMaterial color="#111720" roughness={0.56} />
+      </RoundedBox>)}
+    <mesh position={[0,0.064,-0.37]} rotation={[-Math.PI/2,0,0]}>
+      <planeGeometry args={[2048/600,768/600]}/>
+      <meshBasicMaterial map={legends} transparent depthWrite={false} toneMapped={false}/>
+    </mesh>
+    <RoundedBox args={[1.28, 0.009, 0.68]} radius={0.004} position={[0, 0.038, 0.68]}>
+      <meshStandardMaterial color="#536173" metalness={0.55} roughness={0.41} />
     </RoundedBox>
   </group>;
 }
@@ -228,38 +298,93 @@ function LaptopModel({ progressRef, contact = false }: Pick<Props, "progressRef"
   </group>;
 }
 
-function Environment() {
+function Environment({ progressRef }: Pick<Props, "progressRef">) {
+  const strips = useMemo(() => new MeshBasicMaterial({ toneMapped: false }), []);
+  const fill = useRef<PointLight>(null);
+  useEffect(() => () => strips.dispose(), [strips]);
+  useFrame(() => {
+    const progress = progressRef.current;
+    const power = .36 + .42 * segment(progress, 0, .55)
+      + .22 * segment(progress, ...ASSEMBLY.opening) - .65 * segment(progress, ...ASSEMBLY.camera);
+    strips.color.set("#dceeff").multiplyScalar(power);
+    if (fill.current) fill.current.intensity = 6 + 16 * power;
+  });
+  const concrete = useMemo(() => surface("concrete"), []);
+  useEffect(() => () => concrete.dispose(), [concrete]);
   return <group>
+    <Studio frames={1} resolution={128}>
+      <Lightformer position={[0,5,0]} rotation={[Math.PI/2,0,0]} scale={[8,3,1]} intensity={1.4} />
+      {[-1,1].map(side => <Lightformer key={side} position={[side*5,2,0]} rotation={[0,-side*Math.PI/2,0]} scale={[1,6,1]} color="#c2dbff" intensity={3} />)}
+    </Studio>
     <color attach="background" args={["#080a0d"]} />
-    <fog attach="fog" args={["#080a0d", 13, 35]} />
+    <fog attach="fog" args={["#0c1421", 10, 31]} />
     <hemisphereLight args={["#d7e5f7", "#1c2633", 2.1]} />
     <ambientLight intensity={1.1} color="#b7c8dc" />
-    <directionalLight position={[5, 9, 6]} intensity={4.5} color="#e7f2ff" castShadow shadow-mapSize={[1024, 1024]} />
+    <directionalLight position={[5, 9, 6]} intensity={4.5} color="#e7f2ff" castShadow shadow-normalBias={0.018} shadow-radius={4} shadow-mapSize={[1024, 1024]} />
     <pointLight position={[-4, 4, 3]} intensity={14} distance={12} color="#8db9eb" />
-    <pointLight position={[0, 5, 5]} intensity={20} distance={11} color="#e4f0ff" />
+    <pointLight ref={fill} position={[0, 5, 5]} intensity={20} distance={11} color="#e4f0ff" />
     <pointLight position={[4, 3, -3]} intensity={6} distance={12} color="#a7c7f1" />
     <mesh position={[0, -0.075, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[80, 80]} />
-      <MeshReflectorMaterial color="#121820" metalness={0.45} roughness={0.62} resolution={256} blur={[250, 90]} mixBlur={0.7} mixStrength={0.22} mirror={0.15} depthScale={0} />
+      <planeGeometry args={[32, 32]} />
+      <MeshReflectorMaterial map={concrete} color="#576174" metalness={0.36} roughness={0.48} resolution={256} blur={[250, 90]} mixBlur={0.7} mixStrength={0.85} mirror={0.24} depthScale={0} />
     </mesh>
-    <mesh position={[0, 0, -12]}><boxGeometry args={[30, 11, 0.3]} /><meshStandardMaterial color="#171c23" roughness={0.94} /></mesh>
-    {[-1, 1].map((side) => [0, 1, 2].map((depth) => {
-      const x = side * (4.4 + depth * 1.9);
-      const z = -3.2 - depth * 2.6;
-      return <group key={`${side}-${depth}`}>
-        <mesh position={[x, 3, z]} castShadow receiveShadow><boxGeometry args={[0.98, 6, 1.15]} /><meshStandardMaterial color={depth % 2 ? "#20262e" : "#252b33"} roughness={0.95} /></mesh>
-        <mesh position={[x - side * 0.55, 3, z + 0.58]}><boxGeometry args={[0.035, 5.85, 0.05]} /><meshBasicMaterial color="#b9d1ee" toneMapped={false} /></mesh>
-        <pointLight position={[x - side * 0.58, 2.7, z + 0.7]} intensity={1.8} distance={3.2} color="#9fc8f5" />
-      </group>;
-    }))}
-    <mesh position={[0, 6.2, -5]}><boxGeometry args={[22, 0.65, 14]} /><meshStandardMaterial color="#11161c" roughness={0.92} /></mesh>
+    <mesh position={[0, 3.2, -13]} receiveShadow>
+      <boxGeometry args={[19, 6.6, .4]} />
+      <meshStandardMaterial map={concrete} color="#788697" roughness={.95} />
+    </mesh>
+    {[-1, 1].map(side => <group key={side} scale={[side, 1, 1]}>
+      <mesh position={[9, 3.2, 0]} rotation-y={-Math.PI / 2} receiveShadow>
+        <boxGeometry args={[27, 6.6, .4]} />
+        <meshStandardMaterial map={concrete} roughness={.93} />
+      </mesh>
+      {/* Recessed plinth and guide light along the entire side wall. */}
+      <mesh position={[8.4, .18, 0]}>
+        <boxGeometry args={[.9, .5, 26]} />
+        <meshStandardMaterial color="#111822" />
+      </mesh>
+      <mesh position={[7.93, .32, 0]} material={strips}>
+        <boxGeometry args={[.025, .025, 26]} />
+      </mesh>
+      <mesh position={[5.2, -.068, 0]} material={strips}>
+        <boxGeometry args={[.018, .008, 25]} />
+      </mesh>
+      <mesh position={[5.5, 3.2, -12.1]}>
+        <boxGeometry args={[6.5, 6.6, 1]} />
+        <meshStandardMaterial color="#1c2531" />
+      </mesh>
+    </group>)}
+    {[-10, -6, -2, 2, 6, 10].map(z => <group key={z} position={[0, 0, z]}>
+      {[-1, 1].map(side => <group key={side} position={[side * 7.65, 3.2, 0]}>
+        <RoundedBox args={[1.8, 6.6, 1.35]} radius={.045} smoothness={1} receiveShadow>
+          <meshStandardMaterial color="#293342" roughness={.82} />
+        </RoundedBox>
+        <mesh position={[-side * .91, 0, .32]}>
+          <boxGeometry args={[.04, 6.4, .26]} />
+          <meshStandardMaterial color="#080d16" />
+        </mesh>
+        <mesh position={[-side * .94, 0, .32]} material={strips}>
+          <boxGeometry args={[.025, 6.15, .043]} />
+        </mesh>
+      </group>)}
+      <mesh position={[0, 6.12, 0]}>
+        <boxGeometry args={[17.5, .56, 1.35]} />
+        <meshStandardMaterial color="#252e3b" />
+      </mesh>
+      <mesh position={[0, 5.83, .32]} material={strips}>
+        <boxGeometry args={[13.5, .024, .043]} />
+      </mesh>
+    </group>)}
+    <mesh position={[0, 6.65, 0]}>
+      <boxGeometry args={[19, .6, 27]} />
+      <meshStandardMaterial color="#101721" />
+    </mesh>
   </group>;
 }
 
 export default function LaptopScene({ progressRef, active, onError, contact }: Props) {
   return <SceneErrorBoundary onError={onError}>
     <Canvas className="scene-canvas" shadows dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ position: [5.5, 3.45, 7.5], fov: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onError, { once: true })}>
-      <Environment />
+      <Environment progressRef={progressRef} />
       <LaptopModel progressRef={progressRef} contact={contact} />
     </Canvas>
   </SceneErrorBoundary>;
